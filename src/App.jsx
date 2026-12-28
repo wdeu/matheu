@@ -72,6 +72,9 @@ const MathTrainerApp = () => {
   const [levelCompleteData, setLevelCompleteData] = useState(null);
 
   const inputRef = useRef(null);
+  // Weiter/Zurück/Start erhöhen die Nummer und machen ältere Auto-Weiter-Timer ungültig
+  const autoNextRun = useRef(0);
+  const nextQuestionRef = useRef(null);
   const [streak, setStreak] = useState(0);
   // Bumped on every new problem so the problem tile replays its enter animation
   const [problemSeq, setProblemSeq] = useState(0);
@@ -255,6 +258,7 @@ const MathTrainerApp = () => {
   };
 
   const speakFeedback = async (text, isCorrect) => {
+    const run = autoNextRun.current;
     try {
       // Clean text from emojis for better TTS
       const cleanText = text.replace(
@@ -272,7 +276,7 @@ const MathTrainerApp = () => {
       // Without speech, give a longer pause to read the feedback.
       if (settings.autoPlayNext) {
         setTimeout(() => {
-          nextQuestion();
+          if (run === autoNextRun.current) nextQuestionRef.current();
         }, voiceMuted ? 1500 : 500);
       }
     } catch (error) {
@@ -281,6 +285,7 @@ const MathTrainerApp = () => {
   };
 
   const startPractice = () => {
+    autoNextRun.current++;
     const problem = generateProblem();
     setCurrentProblem(problem);
     setMode("practice");
@@ -291,6 +296,7 @@ const MathTrainerApp = () => {
   };
 
   const startQuiz = () => {
+    autoNextRun.current++;
     const questions = Array.from({ length: 10 }, () => generateProblem());
     setQuizQuestions(questions);
     setQuizIndex(0);
@@ -305,6 +311,7 @@ const MathTrainerApp = () => {
 
   // Level System Functions
   const startLevelPractice = (levelId) => {
+    autoNextRun.current++;
     const level = levelSystem.getLevel(levelId);
     if (!level) return;
 
@@ -433,8 +440,9 @@ const MathTrainerApp = () => {
       }
     } else if (settings.autoPlayNext) {
       // Auto-advance for minimal feedback without speech
+      const run = autoNextRun.current;
       setTimeout(() => {
-        nextQuestion();
+        if (run === autoNextRun.current) nextQuestionRef.current();
       }, 1500); // 1.5s delay to see ✅/❌
     }
 
@@ -462,6 +470,7 @@ const MathTrainerApp = () => {
   };
 
   const nextQuestion = () => {
+    autoNextRun.current++;
     if (mode === "practice") {
       const problem = generateProblem();
       setCurrentProblem(problem);
@@ -479,7 +488,7 @@ const MathTrainerApp = () => {
         setTimeout(() => speakProblem(nextProblem, inputRef), 300);
       } else {
         // Level completed - check if 80% or more answers were correct
-        const finalScore = levelScore.correct + (feedback?.isCorrect ? 1 : 0);
+        const finalScore = levelScore.correct;
         const accuracy = (finalScore / levelProblems.length) * 100;
 
         if (accuracy >= 80) {
@@ -511,6 +520,8 @@ const MathTrainerApp = () => {
       }
     }
   };
+
+  nextQuestionRef.current = nextQuestion;
 
   const handleKeyPress = (e) => {
     if (e.key === "Enter" && userAnswer && !feedback) {
@@ -604,7 +615,10 @@ const MathTrainerApp = () => {
                 : t('modes.quiz', { current: quizIndex + 1, total: 10 })}
             </h2>
             <button
-              onClick={() => setMode("menu")}
+              onClick={() => {
+                autoNextRun.current++;
+                setMode("menu");
+              }}
               className='ios-btn ios-btn-gray'
               style={{ width: 'auto', minHeight: '34px', padding: '0.375rem 1rem', fontSize: '0.875rem', borderRadius: '0.5rem' }}
             >

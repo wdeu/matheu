@@ -45,7 +45,7 @@ function answer(isCorrect = true) {
 }
 
 function openLevel(level) {
-  click('Level Training (16 Stufen)');
+  click('Level Training (15 Stufen)');
   fireEvent.click(screen.getByText(String(level), { selector: 'span.text-lg' }));
 }
 

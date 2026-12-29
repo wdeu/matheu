@@ -6,7 +6,7 @@
   "menu": {
     "practice": "Freies Üben",
     "quiz": "Quiz (10 Fragen)",
-    "levels": "Level Training (15 Stufen)",
+    "levels": "Level Training (16 Stufen)",
     "settings": "Einstellungen anzeigen",
     "hideSettings": "Einstellungen verstecken"
   },
@@ -38,7 +38,9 @@
     "placeholder": "Deine Antwort...",
     "correctAnswer": "Die richtige Antwort ist:",
     "listenCarefully": "Gut zuhören!",
-    "mentalMath": "Kopfrechnen"
+    "mentalMath": "Kopfrechnen",
+    "double": "Das Doppelte von {{num}}",
+    "half": "Die Hälfte von {{num}}"
   },
   "operations": {
     "plus": "plus",

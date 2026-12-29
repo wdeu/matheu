@@ -225,6 +225,13 @@ const MathTrainerApp = () => {
     return { num1, num2, operation, answer };
   };
 
+  // Verdoppeln und Halbieren (Stufe 16) haben statt einer Rechnung einen Satz
+  const problemSentence = ({ operation, num1 }) => {
+    if (operation === "double") return t('problem.double', { num: num1 });
+    if (operation === "half") return t('problem.half', { num: num1 });
+    return null;
+  };
+
   const speakProblem = async (problem, inputRef, force = false) => {
     try {
       const operationWords = {
@@ -234,7 +241,7 @@ const MathTrainerApp = () => {
         "/": t('operations.divided'),
       };
 
-      const text = t('problem.question', {
+      const text = problemSentence(problem) ?? t('problem.question', {
         num1: problem.num1,
         operation: operationWords[problem.operation],
         num2: problem.num2,
@@ -341,6 +348,12 @@ const MathTrainerApp = () => {
   };
 
   const parseProblem = (problemStr) => {
+    const sentence = problemStr.match(/^(double|half):(\d+)$/);
+    if (sentence) {
+      const num1 = parseInt(sentence[2]);
+      return { num1, operation: sentence[1], answer: sentence[1] === "double" ? num1 * 2 : num1 / 2 };
+    }
+
     const match = problemStr.match(/(\d+)([\+\-\*\/])(\d+)/);
     if (!match) return null;
 
@@ -677,11 +690,17 @@ const MathTrainerApp = () => {
                     {t('problem.mentalMath')}
                   </div>
                 ) : settings.showEquation || voiceMuted ? (
-                  <div className='problem-display text-gray-800'>
-                    {currentProblem.num1}{" "}
-                    {operationSymbols[currentProblem.operation]}{" "}
-                    {currentProblem.num2} = ?
-                  </div>
+                  problemSentence(currentProblem) ? (
+                    <div className='problem-display text-gray-800' style={{ fontSize: 'clamp(1.5rem, 6vw, 2.5rem)', textAlign: 'center' }}>
+                      {problemSentence(currentProblem)}
+                    </div>
+                  ) : (
+                    <div className='problem-display text-gray-800'>
+                      {currentProblem.num1}{" "}
+                      {operationSymbols[currentProblem.operation]}{" "}
+                      {currentProblem.num2} = ?
+                    </div>
+                  )
                 ) : (
                   <div className='problem-display text-gray-500 italic' style={{ fontSize: 'clamp(1.5rem, 6vw, 2.5rem)' }}>
                     {t('problem.listenCarefully')} 👂

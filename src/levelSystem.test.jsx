@@ -58,6 +58,7 @@ describe('Stufe 2 ohne negative Aufgabe', () => {
   it('keine Stufe enthält ein negatives Ergebnis, auch die gemischten nicht', () => {
     const negative = Object.values(new LevelSystem().levels).flatMap((level) =>
       level.problems
+        .filter((problem) => !/^(double|half):\d+$/.test(problem))
         .filter((problem) => {
           const [, a, op, b] = problem.match(/^(\d+)([+-])(\d+)$/);
           return op === '-' && Number(a) < Number(b);
@@ -68,6 +69,17 @@ describe('Stufe 2 ohne negative Aufgabe', () => {
   });
 });
 
+describe('Stufe 16 in der Auswahl', () => {
+  it('die echten Daten zeigen alle 16 Stufen', () => {
+    expect(renderSelector(new LevelSystem()).shown).toEqual(Array.from({ length: 16 }, (_, i) => i + 1));
+  });
+
+  it('nach Stufe 15 wird Stufe 16 freigeschaltet', () => {
+    expect(new LevelSystem().completeLevel('1-15').nextLevelUnlocked).toBe('1-16');
+  });
+});
+
+// Mit künstlichen Daten: leere Stufen werden per createSystem vorgegeben
 describe('Leere Stufen', () => {
   it('die Auswahl zeigt genau die Stufen mit Aufgaben', () => {
     const system = createSystem({ '1-16': [], '1-17': ['1+1'], '1-18': [], '1-19': ['2+2'] });

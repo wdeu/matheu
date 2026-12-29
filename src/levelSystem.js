@@ -101,7 +101,13 @@ WEIL
   }
 
   isLevelUnlocked(levelId) {
-    return this.progress.unlockedLevels.includes(levelId);
+    if (this.progress.unlockedLevels.includes(levelId)) return true;
+
+    // Auch frei, wenn die vorige sichtbare Stufe geschafft ist: Nach altem Spielstand
+    // kann nur eine inzwischen ausgeblendete Stufe dazwischen freigeschaltet sein.
+    const levels = this.getAllLevels();
+    const index = levels.findIndex(level => level.id === levelId);
+    return index > 0 && this.isLevelCompleted(levels[index - 1].id);
   }
 
   isLevelCompleted(levelId) {
@@ -116,12 +122,15 @@ WEIL
     return this.levels[levelId];
   }
 
+  // Stufen ohne Aufgaben sind ausgeblendet; ihr gespeicherter Fortschritt bleibt erhalten
   getAllLevels() {
-    return Object.values(this.levels).sort((a, b) => a.level - b.level);
+    return Object.values(this.levels)
+      .filter(level => level.problems?.length > 0)
+      .sort((a, b) => a.level - b.level);
   }
 
   getUnlockedLevels() {
-    return this.progress.unlockedLevels.map(id => this.levels[id]).filter(Boolean);
+    return this.getAllLevels().filter(level => this.isLevelUnlocked(level.id));
   }
 
   generateProblems(levelId) {
@@ -170,11 +179,10 @@ WEIL
       this.progress.levelStats[levelId].completed = true;
     }
 
-    // Unlock next level
-    const nextLevelNum = level.level + 1;
-    const nextLevelId = `1-${nextLevelNum}`;
+    // Unlock next level that has problems
+    const nextLevelId = this.getAllLevels().find(next => next.level > level.level)?.id ?? null;
     
-    if (nextLevelNum <= 16 && !this.progress.unlockedLevels.includes(nextLevelId)) {
+    if (nextLevelId && !this.progress.unlockedLevels.includes(nextLevelId)) {
       this.progress.unlockedLevels.push(nextLevelId);
     }
 
@@ -184,7 +192,7 @@ WEIL
     return {
       levelCompleted: levelId,
       unlockCode: level.unlockCode,
-      nextLevelUnlocked: nextLevelNum <= 16 ? nextLevelId : null
+      nextLevelUnlocked: nextLevelId
     };
   }
 
@@ -210,9 +218,10 @@ WEIL
   }
 
   getOverallProgress() {
-    const totalLevels = 16;
-    const completedCount = this.progress.completedLevels.length;
-    const unlockedCount = this.progress.unlockedLevels.length;
+    const levels = this.getAllLevels();
+    const totalLevels = levels.length;
+    const completedCount = levels.filter(level => this.isLevelCompleted(level.id)).length;
+    const unlockedCount = this.getUnlockedLevels().length;
     
     return {
       completedLevels: completedCount,

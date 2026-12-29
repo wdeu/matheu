@@ -6,7 +6,7 @@
   "menu": {
     "practice": "Práctica libre",
     "quiz": "Quiz (10 preguntas)",
-    "levels": "Entrenamiento por niveles (15 etapas)",
+    "levels": "Entrenamiento por niveles (16 etapas)",
     "settings": "Mostrar ajustes",
     "hideSettings": "Ocultar ajustes"
   },
@@ -38,7 +38,9 @@
     "placeholder": "Tu respuesta...",
     "correctAnswer": "La respuesta correcta es:",
     "listenCarefully": "¡Escucha bien!",
-    "mentalMath": "Cálculo mental"
+    "mentalMath": "Cálculo mental",
+    "double": "El doble de {{num}}",
+    "half": "La mitad de {{num}}"
   },
   "operations": {
     "plus": "más",

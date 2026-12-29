@@ -6,7 +6,7 @@
   "menu": {
     "practice": "Wolne ćwiczenia",
     "quiz": "Quiz (10 pytań)",
-    "levels": "Trening poziomów (15 etapów)",
+    "levels": "Trening poziomów (16 etapów)",
     "settings": "Pokaż ustawienia",
     "hideSettings": "Ukryj ustawienia"
   },
@@ -38,7 +38,9 @@
     "placeholder": "Twoja odpowiedź...",
     "correctAnswer": "Prawidłowa odpowiedź to:",
     "listenCarefully": "Słuchaj uważnie!",
-    "mentalMath": "Rachunek pamięciowy"
+    "mentalMath": "Rachunek pamięciowy",
+    "double": "Podwojona liczba {{num}}",
+    "half": "Połowa liczby {{num}}"
   },
   "operations": {
     "plus": "plus",

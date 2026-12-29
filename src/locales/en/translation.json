@@ -6,7 +6,7 @@
   "menu": {
     "practice": "Free Practice",
     "quiz": "Quiz (10 Questions)",
-    "levels": "Level Training (15 Stages)",
+    "levels": "Level Training (16 Stages)",
     "settings": "Show settings",
     "hideSettings": "Hide settings"
   },
@@ -38,7 +38,9 @@
     "placeholder": "Your answer...",
     "correctAnswer": "The correct answer is:",
     "listenCarefully": "Listen carefully!",
-    "mentalMath": "Mental Math"
+    "mentalMath": "Mental Math",
+    "double": "Double {{num}}",
+    "half": "Half of {{num}}"
   },
   "operations": {
     "plus": "plus",

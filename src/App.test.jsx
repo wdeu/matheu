@@ -45,7 +45,7 @@ function answer(isCorrect = true) {
 }
 
 function openLevel(level) {
-  click('Level Training (15 Stufen)');
+  click('Level Training (16 Stufen)');
   fireEvent.click(screen.getByText(String(level), { selector: 'span.text-lg' }));
 }
 
@@ -258,6 +258,85 @@ describe('Alte Auto-Weiter-Timer', () => {
     endSpeech();
     await expectUntouchedAfter(AUTO_NEXT_AFTER_SPEECH);
     expectQuestion(1);
+  });
+});
+
+describe('Stufe 16: Verdoppeln und Halbieren', () => {
+  const SENTENCES = {
+    de: ['Das Doppelte von', 'Die Hälfte von'],
+    en: ['Double', 'Half of'],
+    es: ['El doble de', 'La mitad de'],
+    fr: ['Le double de', 'La moitié de'],
+    it: ['Il doppio di', 'La metà di'],
+    pl: ['Podwojona liczba', 'Połowa liczby'],
+    pt: ['O dobro de', 'A metade de'],
+    uk: ['Подвоєне число', 'Половина числа'],
+  };
+  const sentence = () => document.querySelector('.problem-display').textContent;
+
+  // Mit geschaffter Stufe 15 neu laden; ohne Mischen kommt erst 1–10, dann 20–2
+  beforeEach(() => {
+    cleanup();
+    vi.spyOn(Math, 'random').mockReturnValue(0.999);
+    localStorage.setItem('kopfrechnen-progress', JSON.stringify({
+      currentLevel: '1-15',
+      completedLevels: ['1-15'],
+      unlockedLevels: ['1-1', '1-15'],
+      levelStats: {},
+      totalCorrect: 0,
+      totalAttempts: 0,
+      lastPlayed: null,
+    }));
+    render(<App />);
+  });
+
+  it('mit Ton wird der Satz vorgelesen und wie in allen Stufen nicht angezeigt', async () => {
+    openLevel(16);
+    await wait(300);
+    expect(ttsService.speak).toHaveBeenLastCalledWith('Das Doppelte von 1');
+    expect(sentence()).toBe('Kopfrechnen');
+  });
+
+  it('ohne Ton werden alle 20 Sätze angezeigt, die Antworten stimmen, danach folgt keine Stufe', async () => {
+    openLevel(16);
+    muteVoice();
+    const shown = [];
+    for (let i = 0; i < 20; i++) {
+      shown.push(sentence());
+      const number = Number(sentence().match(/\d+$/)[0]);
+      type(sentence().startsWith('Das Doppelte') ? number * 2 : number / 2);
+      click('Antwort prüfen');
+      expect(screen.queryByText('✅')).not.toBeNull();
+      clickNext();
+    }
+    expect(shown).toEqual([
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `Das Doppelte von ${n}`),
+      ...[20, 18, 16, 14, 12, 10, 8, 6, 4, 2].map((n) => `Die Hälfte von ${n}`),
+    ]);
+    expect(levelPassed()).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Nächste Stufe starten' })).toBeNull();
+  });
+
+  it.each(Object.entries(SENTENCES))('%s: beide Sätze werden vorgelesen und angezeigt', async (lang, [double, half]) => {
+    openLevel(16);
+    muteVoice();
+    await act(() => i18n.changeLanguage(lang));
+    const readAloud = async () => {
+      click(i18n.t('buttons.unmuteVoice')); // Einschalten liest die Aufgabe vor
+      await wait(0);
+      expect(ttsService.speak).toHaveBeenLastCalledWith(expected);
+      click(i18n.t('buttons.muteVoice'));
+      expect(sentence()).toBe(expected);
+    };
+    let expected = `${double} 1`;
+    await readAloud();
+    for (let i = 0; i < 10; i++) {
+      fireEvent.change(screen.getByPlaceholderText(i18n.t('problem.placeholder')), { target: { value: '1' } });
+      click(i18n.t('buttons.check'));
+      click(i18n.t('buttons.autoLoading'));
+    }
+    expected = `${half} 20`;
+    await readAloud();
   });
 });
 

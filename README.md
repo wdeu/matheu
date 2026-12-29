@@ -10,13 +10,13 @@ No ads, no accounts, no tracking — everything stays on the device.
 ## What it does
 
 The child hears or sees a problem — addition, subtraction, multiplication or
-division — and answers. Three difficulty levels and a fifteen-stage path that
+division — and answers. Three difficulty levels and a sixteen-stage path that
 builds up gradually. One mode shows the equation on screen; another only reads
 it aloud for pure mental math.
 
 ## Features
 
-- **Four operations, three difficulties** and a 15-stage progression
+- **Four operations, three difficulties** and a 16-stage progression
 - **Screen or audio-only** practice — read the problem, or solve it purely by ear
 - **Classroom mode** — completely silent, so a whole class can practise at once
   without laptops talking over each other
